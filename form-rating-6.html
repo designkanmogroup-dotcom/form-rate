@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rating Designer</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Segoe UI', Tahoma, sans-serif;
+    background: #f0f4f8;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+  }
+
+  .card {
+    background: #fff;
+    border-radius: 20px;
+    padding: 28px 24px;
+    max-width: 420px;
+    width: 100%;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.10);
+  }
+
+  .header {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 24px;
+    padding-bottom: 20px;
+    border-bottom: 1px solid #eee;
+  }
+
+  .avatar {
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #1a9e5c, #0f6e56);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 22px;
+    font-weight: 700;
+    color: #fff;
+    flex-shrink: 0;
+    transition: all 0.2s;
+  }
+
+  .driver-name { font-size: 17px; font-weight: 600; color: #1a1a1a; }
+  .driver-sub { font-size: 13px; color: #888; margin-top: 2px; }
+
+  .section-title {
+    font-size: 15px;
+    font-weight: 600;
+    color: #1a1a1a;
+    margin-bottom: 14px;
+    text-align: center;
+  }
+
+  /* Name input */
+  .name-wrap { margin-bottom: 22px; }
+  .field-label { font-size: 13px; font-weight: 600; color: #1a1a1a; margin-bottom: 8px; }
+  .name-input {
+    width: 100%;
+    border: 1.5px solid #e0e0e0;
+    border-radius: 12px;
+    padding: 12px 14px;
+    font-size: 14px;
+    color: #333;
+    font-family: inherit;
+    outline: none;
+    transition: border-color 0.15s;
+    background: #fafafa;
+  }
+  .name-input:focus { border-color: #1a9e5c; background: #fff; }
+
+  /* Stars */
+  .stars-wrap {
+    display: flex;
+    justify-content: center;
+    gap: 6px;
+    margin-bottom: 28px;
+  }
+  .star {
+    font-size: 42px;
+    cursor: pointer;
+    color: #ddd;
+    transition: color 0.15s, transform 0.1s;
+    user-select: none;
+    line-height: 1;
+  }
+  .star.active { color: #f5a623; }
+  .star:hover { transform: scale(1.15); }
+
+  /* Tags */
+  .tags-section { margin-bottom: 22px; display: none; }
+  .tags-section-label { font-size: 14px; font-weight: 600; color: #1a1a1a; margin-bottom: 4px; }
+  .tags-section-sub { font-size: 12px; color: #aaa; margin-bottom: 12px; }
+  .tags-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+  }
+  .tag {
+    border: 1.5px solid #e0e0e0;
+    border-radius: 12px;
+    padding: 10px 8px;
+    text-align: center;
+    cursor: pointer;
+    font-size: 12px;
+    color: #555;
+    background: #fafafa;
+    transition: all 0.15s;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+  }
+  .tag .icon { font-size: 20px; }
+  .tag:hover { border-color: #1a9e5c; background: #f0faf5; }
+  .tag.selected { border-color: #1a9e5c; background: #e6f8f0; color: #0f6e56; font-weight: 600; }
+
+  /* Comment */
+  .comment-wrap { margin-bottom: 22px; }
+  textarea {
+    width: 100%;
+    border: 1.5px solid #e0e0e0;
+    border-radius: 12px;
+    padding: 12px 14px;
+    font-size: 14px;
+    color: #333;
+    font-family: inherit;
+    resize: none;
+    outline: none;
+    transition: border-color 0.15s;
+    background: #fafafa;
+  }
+  textarea:focus { border-color: #1a9e5c; background: #fff; }
+
+  /* Submit */
+  .submit-btn {
+    width: 100%;
+    padding: 15px;
+    background: #1a9e5c;
+    color: #fff;
+    border: none;
+    border-radius: 50px;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.15s, transform 0.1s;
+  }
+  .submit-btn:hover { background: #148a4e; }
+  .submit-btn:active { transform: scale(0.98); }
+  .submit-btn:disabled { background: #aaa; cursor: not-allowed; }
+
+  /* Spinner */
+  .spinner {
+    display: inline-block;
+    width: 18px; height: 18px;
+    border: 3px solid rgba(255,255,255,0.4);
+    border-top-color: #fff;
+    border-radius: 50%;
+    animation: spin 0.7s linear infinite;
+    vertical-align: middle;
+    margin-right: 8px;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* Config box */
+  .config-box {
+    background: #fff8e1;
+    border: 1.5px solid #ffe082;
+    border-radius: 12px;
+    padding: 14px 16px;
+    margin-bottom: 20px;
+    font-size: 13px;
+    color: #7a5800;
+    line-height: 1.6;
+  }
+  .config-box strong { display: block; margin-bottom: 4px; font-size: 14px; }
+  .config-box .url-input {
+    width: 100%;
+    margin-top: 8px;
+    padding: 8px 12px;
+    border: 1.5px solid #ffe082;
+    border-radius: 8px;
+    font-size: 13px;
+    color: #333;
+    outline: none;
+    background: #fff;
+    font-family: inherit;
+  }
+  .config-box .url-input:focus { border-color: #1a9e5c; }
+
+  /* Error */
+  .error-msg {
+    background: #fff0f0;
+    border: 1.5px solid #ffcccc;
+    border-radius: 10px;
+    padding: 10px 14px;
+    font-size: 13px;
+    color: #c0392b;
+    margin-top: 12px;
+    display: none;
+  }
+
+  /* Success */
+  #success { display: none; text-align: center; padding: 20px 0; }
+  .success-icon { font-size: 60px; margin-bottom: 14px; }
+  .success-title { font-size: 20px; font-weight: 700; color: #1a1a1a; margin-bottom: 8px; }
+  .success-sub { font-size: 14px; color: #888; margin-bottom: 24px; }
+  .success-detail {
+    background: #f0faf5;
+    border-radius: 12px;
+    padding: 14px 16px;
+    text-align: left;
+    font-size: 13px;
+    color: #555;
+    margin-bottom: 20px;
+    line-height: 1.8;
+  }
+  .reset-btn {
+    background: none;
+    border: 1.5px solid #e0e0e0;
+    border-radius: 50px;
+    padding: 10px 28px;
+    font-size: 14px;
+    cursor: pointer;
+    color: #555;
+    transition: border-color 0.15s;
+  }
+  .reset-btn:hover { border-color: #1a9e5c; color: #1a9e5c; }
+</style>
+</head>
+<body>
+
+<div class="card">
+
+  <!-- CONFIG BOX -->
+  <div class="config-box" id="configBox">
+    <strong>⚙️ Tempel URL Google Apps Script</strong>
+    Paste URL dari hasil deploy Apps Script di sini.
+    <input class="url-input" type="text" id="scriptUrl" placeholder="https://script.google.com/macros/s/.../exec" oninput="saveUrl()"/>
+    <div style="margin-top:8px; display:flex; gap:8px;">
+      <button onclick="clearUrl()" style="font-size:12px; padding:5px 12px; border:1px solid #f0c040; border-radius:6px; background:#fff; color:#7a5800; cursor:pointer;">🗑 Hapus URL</button>
+      <span id="urlStatus" style="font-size:12px; color:#1a9e5c; align-self:center;"></span>
+    </div>
+  </div>
+
+  <!-- HEADER (dinamis sesuai nama yang diketik) -->
+  <div class="header">
+    <div class="avatar" id="avatarEl">?</div>
+    <div>
+      <div class="driver-name" id="headerName">Siapa yang dinilai?</div>
+      <div class="driver-sub">⭐ &nbsp;·&nbsp; Designer</div>
+    </div>
+  </div>
+
+  <!-- FORM -->
+  <div id="formContent">
+
+    <!-- NAMA DESIGNER -->
+    <div class="name-wrap">
+      <div class="field-label">Nama Designer yang dinilai</div>
+      <input type="text" id="namaDesigner" class="name-input" placeholder="Ketik nama designer..." oninput="updateAvatar()"/>
+    </div>
+
+    <div class="section-title">Bagaimana hasilnya?</div>
+
+    <!-- BINTANG -->
+    <div class="stars-wrap" id="starsWrap">
+      <span class="star" data-val="1" onclick="setRating(1)">★</span>
+      <span class="star" data-val="2" onclick="setRating(2)">★</span>
+      <span class="star" data-val="3" onclick="setRating(3)">★</span>
+      <span class="star" data-val="4" onclick="setRating(4)">★</span>
+      <span class="star" data-val="5" onclick="setRating(5)">★</span>
+    </div>
+
+    <!-- TAG KOMPLIMEN (muncul jika bintang >= 4) -->
+    <div class="tags-section" id="tagsSection">
+      <div class="tags-section-label">What impressed you?</div>
+      <div class="tags-section-sub">Komplimen untuk desainer</div>
+      <div class="tags-grid">
+        <div class="tag" onclick="toggleTag(this, 'Kreatif')"><span class="icon">🎨</span>Kreatif</div>
+        <div class="tag" onclick="toggleTag(this, 'Detail & rapi')"><span class="icon">✨</span>Detail & rapi</div>
+        <div class="tag" onclick="toggleTag(this, 'Tepat waktu')"><span class="icon">⏱️</span>Tepat waktu</div>
+        <div class="tag" onclick="toggleTag(this, 'Komunikatif')"><span class="icon">💬</span>Komunikatif</div>
+        <div class="tag" onclick="toggleTag(this, 'Inovatif')"><span class="icon">💡</span>Inovatif</div>
+      </div>
+    </div>
+
+    <!-- KOMENTAR -->
+    <div class="comment-wrap">
+      <div class="field-label">Ada pujian / komentar?</div>
+      <textarea id="commentBox" rows="3" placeholder="Tulis komentar atau saran untuk desainer..."></textarea>
+    </div>
+
+    <button class="submit-btn" id="submitBtn" onclick="submitForm()">Kirim Rating</button>
+    <div class="error-msg" id="errorMsg"></div>
+
+  </div>
+
+  <!-- SUCCESS -->
+  <div id="success">
+    <div class="success-icon">🎉</div>
+    <div class="success-title">Terima kasih!</div>
+    <div class="success-sub">Rating sudah tersimpan di Google Sheets.</div>
+    <div class="success-detail" id="summaryBox"></div>
+    <button class="reset-btn" onclick="resetForm()">Nilai Designer Lain</button>
+  </div>
+
+</div>
+
+<script>
+  let rating = 0;
+  let selectedTags = new Set();
+
+  window.onload = function() {
+    const saved = localStorage.getItem('appsScriptUrl');
+    if (saved) {
+      document.getElementById('scriptUrl').value = saved;
+      document.getElementById('urlStatus').textContent = '✓ URL tersimpan';
+    }
+  };
+
+  function saveUrl() {
+    const url = document.getElementById('scriptUrl').value.trim();
+    if (url) {
+      localStorage.setItem('appsScriptUrl', url);
+      document.getElementById('urlStatus').textContent = '✓ URL tersimpan';
+    } else {
+      localStorage.removeItem('appsScriptUrl');
+      document.getElementById('urlStatus').textContent = '';
+    }
+  }
+
+  function clearUrl() {
+    localStorage.removeItem('appsScriptUrl');
+    document.getElementById('scriptUrl').value = '';
+    document.getElementById('urlStatus').textContent = 'URL dihapus';
+  }
+
+  function updateAvatar() {
+    const nama = document.getElementById('namaDesigner').value.trim();
+    document.getElementById('headerName').textContent = nama || 'Siapa yang dinilai?';
+    document.getElementById('avatarEl').textContent = nama ? nama[0].toUpperCase() : '?';
+  }
+
+  function setRating(val) {
+    rating = val;
+    document.querySelectorAll('#starsWrap .star').forEach(s => {
+      s.classList.toggle('active', parseInt(s.dataset.val) <= val);
+    });
+    document.getElementById('tagsSection').style.display = val >= 4 ? 'block' : 'none';
+  }
+
+  function toggleTag(el, tag) {
+    if (selectedTags.has(tag)) { selectedTags.delete(tag); el.classList.remove('selected'); }
+    else { selectedTags.add(tag); el.classList.add('selected'); }
+  }
+
+  async function submitForm() {
+    const scriptUrl = localStorage.getItem('appsScriptUrl') || document.getElementById('scriptUrl').value.trim();
+    const nama = document.getElementById('namaDesigner').value.trim();
+    const komentar = document.getElementById('commentBox').value.trim();
+    const tags = [...selectedTags].join(', ') || '-';
+
+    if (!scriptUrl) { showError('Tempel URL Google Apps Script dulu di bagian atas!'); return; }
+    if (!nama) { showError('Isi nama designer dulu ya!'); return; }
+    if (!rating) { showError('Pilih dulu rating bintangnya ya! ⭐'); return; }
+
+    const btn = document.getElementById('submitBtn');
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spinner"></span>Mengirim...';
+    hideError();
+
+    const params = new URLSearchParams({
+      nama: nama,
+      rating: rating,
+      tags: tags,
+      komentar: komentar || '-'
+    });
+
+    try {
+      await fetch(scriptUrl + '?' + params.toString(), { method: 'POST', mode: 'no-cors' });
+
+      document.getElementById('summaryBox').innerHTML =
+        '<b>Designer:</b> ' + nama + '<br>' +
+        '<b>Rating:</b> ' + '⭐'.repeat(rating) + ' (' + rating + '/5)<br>' +
+        '<b>Komplimen:</b> ' + tags + '<br>' +
+        (komentar ? '<b>Komentar:</b> ' + komentar : '');
+
+      document.getElementById('formContent').style.display = 'none';
+      document.getElementById('success').style.display = 'block';
+
+    } catch (err) {
+      showError('Gagal mengirim. Cek URL Apps Script kamu sudah benar.');
+      btn.disabled = false;
+      btn.innerHTML = 'Kirim Rating';
+    }
+  }
+
+  function showError(msg) {
+    const el = document.getElementById('errorMsg');
+    el.textContent = msg;
+    el.style.display = 'block';
+  }
+
+  function hideError() {
+    document.getElementById('errorMsg').style.display = 'none';
+  }
+
+  function resetForm() {
+    rating = 0; selectedTags.clear();
+    document.querySelectorAll('.star').forEach(s => s.classList.remove('active'));
+    document.querySelectorAll('.tag').forEach(t => t.classList.remove('selected'));
+    document.getElementById('namaDesigner').value = '';
+    document.getElementById('commentBox').value = '';
+    document.getElementById('headerName').textContent = 'Siapa yang dinilai?';
+    document.getElementById('avatarEl').textContent = '?';
+    document.getElementById('tagsSection').style.display = 'none';
+    document.getElementById('submitBtn').disabled = false;
+    document.getElementById('submitBtn').innerHTML = 'Kirim Rating';
+    document.getElementById('formContent').style.display = 'block';
+    document.getElementById('success').style.display = 'none';
+    hideError();
+  }
+</script>
+
+</body>
+</html>
